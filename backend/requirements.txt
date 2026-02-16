@@ -1,0 +1,15 @@
+flask
+flask-cors
+flask-pymongo
+requests
+ollama
+openai-whisper
+chromadb
+sentence-transformers
+manim
+pydub
+geocoder
+requests
+python-dotenv
+edge-tts
+aiofiles

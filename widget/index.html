@@ -1,0 +1,781 @@
+self<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: transparent;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Modern Aurora Mesh Orb */
+        #orb {
+            width: 70px;
+            height: 70px;
+            position: absolute;
+            z-index: 1000;
+            cursor: grab;
+            border-radius: 50%;
+            /* Container for the mesh */
+            background: #000;
+            overflow: hidden;
+            /* Sharp clipping */
+            box-shadow: 0 10px 40px rgba(100, 50, 255, 0.4);
+            animation: orb-entrance 1.5s ease-out, float 6s ease-in-out infinite 1.5s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            right: 30px;
+            bottom: 30px;
+        }
+
+        /* Notification Badge */
+        #notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 20px;
+            height: 20px;
+            background: #ff4757;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+            color: white;
+            z-index: 1001;
+            animation: pulse-notification 2s infinite;
+        }
+
+        @keyframes pulse-notification {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        #orb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 50px rgba(100, 50, 255, 0.6);
+        }
+
+        #orb:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        #orb.dragging {
+            animation: none;
+            transform: scale(1.05);
+        }
+
+        /* The Moving SKY BLUE Mesh */
+        #orb::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(at 0% 0%, rgb(0, 170, 255) 0, transparent 50%),
+                radial-gradient(at 50% 0%, hsla(195, 100%, 60%, 1) 0, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(190, 100%, 70%, 1) 0, transparent 50%),
+                radial-gradient(at 0% 50%, hsla(190, 100%, 70%, 1) 0, transparent 50%),
+                radial-gradient(at 100% 50%, hsla(190, 100%, 70%, 1) 0, transparent 50%),
+                radial-gradient(at 0% 100%, hsla(195, 100%, 60%, 1) 0, transparent 50%),
+                radial-gradient(at 50% 100%, hsla(200, 100%, 50%, 1) 0, transparent 50%),
+                radial-gradient(at 100% 100%, hsla(200, 100%, 50%, 1) 0, transparent 50%);
+            background-size: 150% 150%;
+            /* Use sky blue blend */
+            background-image:
+                radial-gradient(at 80% 0%, hsla(200, 100%, 70%, 1) 0px, transparent 50%),
+                radial-gradient(at 0% 50%, hsla(195, 100%, 80%, 1) 0px, transparent 50%),
+                radial-gradient(at 80% 50%, hsla(190, 100%, 85%, 1) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, hsla(185, 100%, 75%, 1) 0px, transparent 50%),
+                radial-gradient(at 80% 100%, hsla(180, 100%, 80%, 1) 0px, transparent 50%),
+                radial-gradient(at 0% 0%, hsla(175, 100%, 70%, 1) 0px, transparent 50%);
+            animation: aurora-move 10s ease infinite alternate;
+            filter: blur(10px);
+            /* Soft mixing usually looks better */
+        }
+
+        /* White inner pulse for activity */
+        #orb .core {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            height: 90%;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            opacity: 0.5;
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        #orb .aura {
+            display: none;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        @keyframes aurora-move {
+            0% {
+                transform: rotate(0deg) translate(0, 0);
+            }
+
+            100% {
+                transform: rotate(45deg) translate(-20px, -20px);
+                background-size: 120% 120%;
+            }
+        }
+
+        @keyframes breathe {
+
+            0%,
+            100% {
+                transform: translate(-50%, -50%) scale(0.9);
+                border-color: rgba(255, 255, 255, 0.2);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1.0);
+                border-color: rgba(255, 255, 255, 0.6);
+            }
+        }
+
+        @keyframes orb-entrance {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.3) rotate(-180deg);
+                filter: blur(10px);
+            }
+            50% {
+                opacity: 0.7;
+                transform: translate(-50%, -50%) scale(1.2) rotate(-90deg);
+                filter: blur(5px);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+                filter: blur(0px);
+            }
+        }
+
+        /* Chat Window Styles */
+        #chat-container {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 100vh;
+            /* Ultra-Glass Transparency */
+            background: rgba(10, 10, 20, 0.4);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            color: white;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+        }
+
+        #chat-header {
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 15px;
+            letter-spacing: 0.5px;
+            -webkit-app-region: drag;
+        }
+
+        #close-btn {
+            cursor: pointer;
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.6);
+            transition: color 0.2s;
+            -webkit-app-region: no-drag;
+        }
+
+        #close-btn:hover {
+            color: white;
+        }
+
+        #chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+        }
+
+        /* Scrollbar */
+        #chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 10px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+            position: relative;
+            animation: slideIn 0.2s ease-out;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            border-bottom-left-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .message.loading {
+            background: transparent;
+            color: rgba(255, 255, 255, 0.5);
+            border: none;
+            box-shadow: none;
+            padding-left: 0;
+            font-style: italic;
+        }
+
+        #input-area {
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 12px 18px;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+
+        #voice-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s;
+            -webkit-app-region: no-drag;
+        }
+
+        #voice-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(118, 75, 162, 0.5);
+        }
+
+        #voice-btn.recording {
+            background: rgba(220, 53, 69, 0.8);
+            border-color: rgba(220, 53, 69, 1);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        #user-input:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(118, 75, 162, 0.5);
+            box-shadow: 0 0 0 2px rgba(118, 75, 162, 0.2);
+        }
+
+        #user-input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- The Glowing Orb -->
+    <div id="orb">
+        <div class="core"></div>
+        <div class="aura"></div>
+        <div id="notification-badge"></div>
+    </div>
+
+    <!-- The Chat Container (Hidden by default) -->
+    <div id="chat-container">
+        <div id="chat-header">
+            <span>arin</span>
+            <span id="close-btn">&times;</span>
+        </div>
+        <div id="chat-messages">
+        </div>
+        <div id="input-area">
+            <input type="text" id="user-input" placeholder="Ask about AI, Code, or Math..." />
+            <button id="voice-btn">🎤</button>
+        </div>
+    </div>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+        const axios = require('axios');
+
+        const orb = document.getElementById('orb');
+        const chatContainer = document.getElementById('chat-container');
+        const closeBtn = document.getElementById('close-btn');
+        const userInput = document.getElementById('user-input');
+        const voiceBtn = document.getElementById('voice-btn');
+        const messages = document.getElementById('chat-messages');
+
+        let isExpanded = false;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+        let isDragging = false;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+        let wasDragged = false;
+        let hasInitiatedChat = false;
+        let notificationCheckInterval = null;
+        const API_BASE_URL = 'http://localhost:5000';
+
+        // Toggle Expand/Collapse
+        async function toggleChat() {
+            isExpanded = !isExpanded;
+            if (isExpanded) {
+                // Expand
+                orb.style.display = 'none';
+                chatContainer.style.display = 'flex';
+                // Request resize to larger window
+                ipcRenderer.send('resize-window', { width: 350, height: 500 });
+                setTimeout(() => userInput.focus(), 100);
+
+                // Mark calls as read when opening chat
+                await markCallsAsRead();
+
+                // Initiate conversation if not already done
+                if (!hasInitiatedChat) {
+                    hasInitiatedChat = true;
+                    await initiateConversation();
+                }
+            } else {
+                // Collapse
+                chatContainer.style.display = 'none';
+                orb.style.display = 'block';
+                // Request resize back to orb size
+                ipcRenderer.send('resize-window', { width: 120, height: 120 });
+            }
+        }
+
+        // Drag functionality for the orb
+        orb.addEventListener('mousedown', async (e) => {
+            isDragging = true;
+            wasDragged = false;
+            const [windowX, windowY] = await ipcRenderer.invoke('get-window-position');
+            dragOffsetX = e.screenX - windowX;
+            dragOffsetY = e.screenY - windowY;
+            orb.classList.add('dragging');
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                wasDragged = true;
+                const newX = e.screenX - dragOffsetX;
+                const newY = e.screenY - dragOffsetY;
+                ipcRenderer.send('set-window-position', newX, newY);
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                orb.classList.remove('dragging');
+            }
+        });
+
+        orb.addEventListener('click', (e) => {
+            if (!wasDragged) {
+                toggleChat();
+            }
+            wasDragged = false;
+        });
+        closeBtn.addEventListener('click', toggleChat);
+
+        // Chat Logic
+        userInput.addEventListener('keypress', async (e) => {
+            if (e.key === 'Enter') {
+                const text = userInput.value.trim();
+                if (!text) return;
+
+                // Add User Message
+                addMessage(text, 'user');
+                userInput.value = '';
+
+                // Add Loading Indicator
+                const loadingId = addMessage('Thinking...', 'ai', true);
+
+                try {
+                    // Call Backend
+                    const response = await axios.post(`${API_BASE_URL}/api/tutor`, {
+                        message: text
+                    });
+
+                    // Remove loading and show response
+                    removeMessage(loadingId);
+                    const reply = response.data.response || "I didn't get a response.";
+                    const messageId = addMessage(reply, 'ai');
+
+                    // Add animation if available
+                    if (response.data.animation) {
+                        console.log('Animation data received:', response.data.animation);
+                        addAnimationToMessage(messageId, response.data.animation);
+                    } else {
+                        console.log('No animation data in response');
+                    }
+
+                    // Play audio response if available
+                    if (response.data.audio_url) {
+                        playAudioResponse(response.data.audio_url);
+                    }
+
+                } catch (err) {
+                    removeMessage(loadingId);
+                    addMessage("Error: Could not connect to ADAE Backend.", 'ai');
+                    console.error(err);
+                }
+            }
+        });
+
+        function addMessage(text, sender, isLoading = false) {
+            const div = document.createElement('div');
+            div.className = `message ${sender} ${isLoading ? 'loading' : ''}`;
+            div.textContent = text;
+            // Always set a unique ID for each message
+            div.id = 'msg-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+            messages.appendChild(div);
+            // Scroll to bottom
+            messages.scrollTop = messages.scrollHeight;
+            return div.id;
+        }
+
+        function removeMessage(id) {
+            if (!id) return;
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function addAnimationToMessage(messageId, animationData) {
+            console.log('addAnimationToMessage called with:', messageId, animationData);
+
+            const messageEl = document.getElementById(messageId);
+            console.log('Message element found:', messageEl);
+
+            if (!messageEl) {
+                console.error('Message element not found for ID:', messageId);
+                return;
+            }
+
+            if (!animationData || (!animationData.animation_steps && !animationData.animation_svg)) {
+                console.error('No animation data provided:', animationData);
+                return;
+            }
+
+            console.log('Sending animation data to main process for external window...');
+
+            // Send animation data to main process to display in separate window
+            ipcRenderer.send('show-animation', animationData);
+
+            // Add a small notification in the chat that animation opened externally
+            const notificationDiv = document.createElement('div');
+            notificationDiv.style.cssText = `
+                margin-top: 8px;
+                padding: 8px 12px;
+                background: rgba(59, 130, 246, 0.1);
+                border: 1px solid rgba(59, 130, 246, 0.3);
+                border-radius: 8px;
+                color: #3b82f6;
+                font-size: 12px;
+                text-align: center;
+                font-style: italic;
+            `;
+            notificationDiv.textContent = `🎬 Animation opened in separate window: "${animationData.concept || 'Interactive Animation'}"`;
+
+            // Insert notification after the message text
+            messageEl.appendChild(notificationDiv);
+            console.log('Animation notification added to chat');
+        }
+
+        // Voice Chat Logic
+        voiceBtn.addEventListener('click', async () => {
+            if (isRecording) {
+                stopRecording();
+            } else {
+                await startRecording();
+            }
+        });
+
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    await sendAudioToBackend(audioBlob);
+                    // Stop all tracks to release microphone
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+                voiceBtn.classList.add('recording');
+                voiceBtn.textContent = '⏹️';
+                addMessage('Listening... Click the button again to stop.', 'ai');
+            } catch (err) {
+                console.error('Error starting recording:', err);
+                addMessage('Error: Could not access microphone.', 'ai');
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                isRecording = false;
+                voiceBtn.classList.remove('recording');
+                voiceBtn.textContent = '🎤';
+            }
+        }
+
+        async function sendAudioToBackend(audioBlob) {
+            const formData = new FormData();
+            formData.append('file', audioBlob, 'recording.wav');
+
+            // Add Loading Indicator
+            const loadingId = addMessage('Processing your voice...', 'ai', true);
+
+            try {
+                // Call Backend Voice Chat
+                const response = await axios.post(`${API_BASE_URL}/api/voice_chat`, formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data'
+                    }
+                });
+
+                // Remove loading
+                removeMessage(loadingId);
+
+                // Display transcription
+                if (response.data.transcription) {
+                    addMessage(`You said: "${response.data.transcription}"`, 'user');
+                }
+
+                // Display AI response
+                const reply = response.data.response || "I didn't get a response.";
+                addMessage(reply, 'ai');
+
+                // Play audio response
+                if (response.data.audio_url) {
+                    playAudioResponse(response.data.audio_url);
+                }
+
+            } catch (err) {
+                removeMessage(loadingId);
+                addMessage("Error: Could not process voice chat.", 'ai');
+                console.error(err);
+            }
+        }
+
+        // Initiate conversation when chat is first opened
+        async function initiateConversation() {
+            // Add Loading Indicator
+            const loadingId = addMessage('Thinking...', 'ai', true);
+
+            try {
+                // Call Backend with empty message to trigger Arin's initiation
+                const response = await axios.post(`${API_BASE_URL}/api/tutor`, {
+                    message: ""
+                });
+
+                // Remove loading and show response
+                removeMessage(loadingId);
+                const reply = response.data.response || "I didn't get a response.";
+                addMessage(reply, 'ai');
+
+                // Play audio response if available
+                if (response.data.audio_url) {
+                    playAudioResponse(response.data.audio_url);
+                }
+
+            } catch (err) {
+                removeMessage(loadingId);
+                addMessage("Error: Could not connect to ADAE Backend.", 'ai');
+                console.error(err);
+            }
+        }
+
+        // Notification badge functions
+        async function checkForPendingCalls() {
+            try {
+                const response = await axios.get(`${API_BASE_URL}/api/check_calls`);
+                const pendingCount = response.data.pending_calls;
+                updateNotificationBadge(pendingCount);
+            } catch (err) {
+                console.error('Error checking pending calls:', err);
+            }
+        }
+
+        function updateNotificationBadge(count) {
+            const badge = document.getElementById('notification-badge');
+            if (count > 0) {
+                badge.style.display = 'flex';
+                badge.textContent = count > 9 ? '9+' : count.toString();
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        async function markCallsAsRead() {
+            try {
+                await axios.post(`${API_BASE_URL}/api/mark_calls_read`, {
+                    user_id: 'default_user'
+                });
+                updateNotificationBadge(0);
+            } catch (err) {
+                console.error('Error marking calls as read:', err);
+            }
+        }
+
+        // Start checking for notifications when page loads
+        window.addEventListener('load', () => {
+            checkForPendingCalls();
+            notificationCheckInterval = setInterval(checkForPendingCalls, 30000); // Check every 30 seconds
+        });
+
+        function playAudioResponse(audioUrl) {
+            const fullUrl = `${API_BASE_URL}${audioUrl}`;
+            console.log('Playing audio from:', fullUrl);
+            const audio = new Audio(fullUrl);
+            audio.volume = 1.0; // Ensure volume is up
+            audio.play().then(() => {
+                console.log('Audio started playing successfully');
+            }).catch(err => {
+                console.error('Error playing audio:', err);
+                // Try alternative approach for autoplay issues
+                const clickToPlay = () => {
+                    audio.play();
+                    document.removeEventListener('click', clickToPlay);
+                };
+                document.addEventListener('click', clickToPlay);
+                addMessage('Click anywhere to hear Arin speak', 'ai');
+            });
+        }
+    </script>
+</body>
+
+</html>

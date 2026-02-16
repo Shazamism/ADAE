@@ -1,0 +1,18 @@
+Generating test audio file: test_core_loop_input.mp3...
+Test audio generated.
+
+--- Testing /transcribe ---
+Transcription Success: 'None'
+Using fallback text for decompose test.
+
+--- Testing /decompose ---
+Decompose Success.
+Narration: I see you want to learn about Explain the concept of neural networks.. My deep brain connection is o...
+
+--- Testing /speak ---
+Speak Success. URL: /static/speech_b1beb83c17e14e038043297a5eb63fd6.mp3
+
+--- Verifying Output File ---
+SUCCESS: File found at D:\ADAE_0.2\static\speech_b1beb83c17e14e038043297a5eb63fd6.mp3
+
+=== CORE LOOP VERIFICATION: SUCCESS ===
